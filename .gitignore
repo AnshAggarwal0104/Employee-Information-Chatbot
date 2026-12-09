@@ -1,0 +1,18 @@
+# API keys
+.env
+.env.*
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# System files
+.DS_Store
+Thumbs.db

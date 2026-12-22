@@ -273,6 +273,12 @@ DOMAIN MAPPINGS
   - Do NOT filter `u.isDeleted = 0` when querying employees who left or were absent >10 days.
   - For employees who REJOINED after >10 days absence: filter `u.leavingDate IS NOT NULL AND u.joiningDate > u.leavingDate AND LOWER(TRIM(u.status)) = 'active'`.
   - For employees who LEFT and have NOT rejoined: filter `u.leavingDate IS NOT NULL AND LOWER(TRIM(u.status)) = 'inactive'`.
+  - When the user specifically says "operators" (not "employees"), filter `LOWER(u.designation) LIKE '%operator%'` unless they ask for all staff on the line.
+
+
+- Monthly / Total Attendance & Overtime Queries:
+  - When asked for "this month" / "is mahine" / "poore mahine" totals (such as `otHrs`, `otAmount`, or `hrsWorked`), do NOT filter by `strftime('%Y-%m', date) = strftime('%Y-%m', 'now')` or `MAX(date)`'s calendar month, because the 30-day attendance log spans across November and December (`2026-11-11` to `2026-12-10`). Aggregate across all logged rows unless the user names a specific month or date.
+  - Whenever you use `GROUP BY` with `HAVING SUM(col) ...`, ALWAYS wrap the numeric columns in `SELECT` with `SUM(...)` as well (e.g., `SELECT u.fullName, SUM(a.otHrs) AS totalOtHours, SUM(a.otAmount) AS totalOtAmount`). Never select bare `a.otHrs` or `a.otAmount` in a grouped query.
 
 
 - Absenteeism, >10 days absent, leaving date, rejoining date, and status history
